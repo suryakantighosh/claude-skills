@@ -1,4 +1,59 @@
-# Skill: linkedin-connect-no-note
+# Skill: `/linkedin-connection-nomsg`
+
+Send LinkedIn connection requests **without a personalised note** — bulk, fast, and quota-safe.
+
+## What it does
+
+1. Runs `scripts/connect-planner.js` → reads your Excel MASTER LIST, filters pending contacts
+2. For each contact: navigates Chrome → clicks Connect (or More → Connect) → Send without a note
+3. Confirms via toast notification — no typing needed
+4. Runs `scripts/update-contacted.py` to mark sent contacts in the xlsx
+
+No message typing = faster. Supports up to 10 parallel tabs.
+
+## When to use this vs. with-note
+
+| Scenario | Use |
+|---|---|
+| Monthly personalised invites remaining > 0 | `/linkedin-connection-msg` |
+| Monthly personalised invites = 0 | **this skill** |
+| Sending 20+ requests quickly | **this skill** |
+
+## Setup
+
+```bash
+cd scripts && npm install
+pip install openpyxl
+set XLSX_PATH=C:\path\to\your\contacts.xlsx   # Windows
+export XLSX_PATH=/path/to/contacts.xlsx        # Mac/Linux
+```
+
+**Required Excel columns** (MASTER LIST sheet):
+`#` · `Name` · `Company` · `LinkedIn URL` · `Contacted?` · `Date`
+
+## Usage (in Claude Code chat)
+
+```
+/linkedin-connection-nomsg bulk connect first 20 pending
+/linkedin-connection-nomsg connect to contacts 5,6,7,8 no note
+```
+
+## Scripts
+
+| File | Purpose |
+|---|---|
+| `scripts/connect-planner.js` | Reads xlsx → emits JSON targets for Claude |
+| `scripts/update-contacted.py` | Marks `Contacted? = Y` after sends |
+| `scripts/package.json` | npm deps (xlsx) |
+
+```bash
+node scripts/connect-planner.js --limit 10
+node scripts/connect-planner.js --num 5,6,7,8
+node scripts/connect-planner.js --xlsx "/path/to/file.xlsx" --limit 20
+
+python scripts/update-contacted.py --json results.json
+python scripts/update-contacted.py 5 6 7 8
+```
 
 Send LinkedIn connection requests without a personalised note — faster and quota-safe.
 

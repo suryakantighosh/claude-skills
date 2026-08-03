@@ -1,0 +1,14 @@
+{
+  "name": "linkedin-connect-planner",
+  "version": "1.0.0",
+  "description": "LinkedIn connection request planner — reads Excel tracker and emits a JSON plan for Claude Code",
+  "scripts": {
+    "plan": "node connect-planner.js"
+  },
+  "dependencies": {
+    "xlsx": "^0.18.5"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

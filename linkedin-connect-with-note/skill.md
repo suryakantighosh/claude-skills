@@ -1,6 +1,6 @@
 ---
-name: linkedin-connect-with-note
-description: Send LinkedIn connection requests WITH a personalised note to targets from Surya_MASTER_Contacts.xlsx. Use when asked to "connect with message", "send personalised connection", or "outreach with note". Reads uncontacted rows, reframes messages to fit the 200-char limit, and sends via Chrome browser automation.
+name: linkedin-connection-msg
+description: Send LinkedIn connection requests WITH a personalised note to contacts from an Excel tracker. Use this skill whenever the user says "connect with note", "send personalised connection", "outreach with message", "send LinkedIn requests", or asks to reach out to contacts from the tracker. Also triggers on "connect to next N contacts" or when the user wants to work through their outreach list.
 ---
 
 # LinkedIn Connect with Note — Skill
@@ -10,24 +10,42 @@ Chrome session is already logged in — no login step needed.
 
 **Verified live on 2026-08-03** (Arulselvar Thomas, Srinivasan M S — both confirmed sent).
 
+## Prerequisites
+
+```bash
+cd linkedin-connect-with-note/scripts
+npm install           # installs xlsx package
+pip install openpyxl  # for update-contacted.py
+```
+
+Set your Excel file path (one-time):
+```bash
+# Windows
+set XLSX_PATH=C:\path\to\your\contacts.xlsx
+# Mac/Linux
+export XLSX_PATH=/path/to/your/contacts.xlsx
+```
+
 ## Quick Start
 
 ```bash
 # Generate plan for first 5 pending contacts
-node linkedin-automation/connect-planner.js --limit 5
+node scripts/connect-planner.js --limit 5
 
 # Specific contacts by number
-node linkedin-automation/connect-planner.js --num 1,2,3
+node scripts/connect-planner.js --num 1,2,3
 
-# All 273 pending
-node linkedin-automation/connect-planner.js
+# Override xlsx path inline
+node scripts/connect-planner.js --limit 5 --xlsx "C:\path\to\contacts.xlsx"
 ```
 
-The planner reads `Surya_MASTER_Contacts.xlsx` (MASTER LIST sheet), filters uncontacted rows with a LinkedIn URL and personalised message, and emits a JSON plan.
+The planner reads the MASTER LIST sheet, filters uncontacted rows with a LinkedIn URL and personalised message, and emits a JSON plan.
 
 After all sends complete:
 ```bash
-python linkedin-automation/update-contacted.py --json results.json
+python scripts/update-contacted.py --json results.json
+# Or pass contact numbers directly:
+python scripts/update-contacted.py 2 5 9
 ```
 
 ---
@@ -119,9 +137,10 @@ Confirm: toast appears "Invitation sent to [Name]." AND profile button changes t
 
 | File | Purpose |
 |---|---|
-| `linkedin-automation/connect-planner.js` | Reads xlsx, emits targets JSON |
-| `linkedin-automation/update-contacted.py` | Marks rows as contacted in xlsx |
-| `Surya_MASTER_Contacts.xlsx` | Source (MASTER LIST sheet, `Contacted?` + `Date` columns) |
+| `scripts/connect-planner.js` | Reads xlsx, emits targets JSON |
+| `scripts/update-contacted.py` | Marks rows as contacted in xlsx |
+| `scripts/package.json` | Node dependencies (xlsx) |
+| Your contacts xlsx | Source — needs MASTER LIST sheet with `#`, `Name`, `Company`, `LinkedIn URL`, `Personalised LinkedIn Message`, `Contacted?`, `Date` columns |
 
 ---
 

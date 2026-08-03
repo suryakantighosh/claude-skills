@@ -1,6 +1,6 @@
 ---
-name: linkedin-connect-no-note
-description: Send LinkedIn connection requests WITHOUT a personalised note to targets from Surya_MASTER_Contacts.xlsx. Use when personalised invite quota is exhausted, or when asked to "connect without message", "bulk connect", or "just send the request". Faster than the with-note skill — no message typing needed.
+name: linkedin-connection-nomsg
+description: Send LinkedIn connection requests WITHOUT a personalised note — bulk, fast, and quota-safe. Use this skill when the user says "connect without note", "bulk connect", "just send the request", "personalised invites exhausted", or when the monthly personalised invite quota is 0. Also use when the user wants to send a high volume of connection requests (20+) quickly without typing individual messages.
 ---
 
 # LinkedIn Connect without Note — Skill
@@ -13,20 +13,41 @@ Use this skill when:
 - Doing a high-volume first pass before following up with a message
 - User explicitly says "just connect, no note"
 
+## Prerequisites
+
+```bash
+cd linkedin-connect-no-note/scripts
+npm install           # installs xlsx package
+pip install openpyxl  # for update-contacted.py
+```
+
+Set your Excel file path (one-time):
+```bash
+# Windows
+set XLSX_PATH=C:\path\to\your\contacts.xlsx
+# Mac/Linux
+export XLSX_PATH=/path/to/your/contacts.xlsx
+```
+
 ## Quick Start
 
 ```bash
 # Generate plan for first 10 pending contacts
-node linkedin-automation/connect-planner.js --limit 10
+node scripts/connect-planner.js --limit 10
 
 # All pending
-node linkedin-automation/connect-planner.js
+node scripts/connect-planner.js
+
+# Override xlsx path inline
+node scripts/connect-planner.js --limit 10 --xlsx "C:\path\to\contacts.xlsx"
 ```
 
 Same planner as the with-note skill — same targets JSON. After all sends:
 
 ```bash
-python linkedin-automation/update-contacted.py --json results.json
+python scripts/update-contacted.py --json results.json
+# Or pass contact numbers directly:
+python scripts/update-contacted.py 5 6 7 8
 ```
 
 ---
@@ -101,9 +122,10 @@ Each target gets its own tab via `mcp__claude-in-chrome__tabs_create_mcp`.
 
 | File | Purpose |
 |---|---|
-| `linkedin-automation/connect-planner.js` | Reads xlsx, emits targets JSON |
-| `linkedin-automation/update-contacted.py` | Marks rows as contacted in xlsx |
-| `Surya_MASTER_Contacts.xlsx` | Source (MASTER LIST sheet) |
+| `scripts/connect-planner.js` | Reads xlsx, emits targets JSON |
+| `scripts/update-contacted.py` | Marks rows as contacted in xlsx |
+| `scripts/package.json` | Node dependencies (xlsx) |
+| Your contacts xlsx | Source — needs MASTER LIST sheet with `#`, `Name`, `Company`, `LinkedIn URL`, `Contacted?`, `Date` columns |
 
 ---
 

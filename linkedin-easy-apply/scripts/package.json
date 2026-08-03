@@ -1,0 +1,15 @@
+{
+  "name": "linkedin-easy-apply-planner",
+  "version": "1.0.0",
+  "description": "LinkedIn Easy Apply planner — semantic resume matching and browser automation plan emitter",
+  "scripts": {
+    "plan": "node autonomous-agent.js"
+  },
+  "dependencies": {
+    "mammoth": "^1.6.0",
+    "pdf-parse": "^1.1.4"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
